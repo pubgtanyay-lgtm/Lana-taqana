@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+  <meta charset="UTF-8">
+  <title>وێنە گرتن</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; }
+    #video, #captureBtn { display: none; }
+    button { padding: 12px 24px; margin: 10px; font-size: 18px; border-radius: 8px; }
+    .yes { background: #4caf50; color: white; }
+    .no { background: #f44336; color: white; }
+  </style>
+</head>
+<body>
+  <h2>ئەتەوێت وێنە بگریت؟</h2>
+  <button id="yesBtn" class="yes">بەڵێ ✅</button>
+  <button id="noBtn" class="no">نەخێر ❌</button>
+
+  <div id="cameraSection">
+    <video id="video" autoplay playsinline></video><br>
+    <button id="captureBtn">📸 گرتن و ناردن</button>
+    <canvas id="canvas" style="display:none;"></canvas>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const captureBtn = document.getElementById("captureBtn");
+
+    yesBtn.addEventListener("click", () => {
+      // پەیوەندی بۆ کامێرا
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { 
+          video.srcObject = stream; 
+          video.style.display = "block";
+          captureBtn.style.display = "inline-block";
+          yesBtn.style.display = "none";
+          noBtn.style.display = "none";
+        })
+        .catch(() => alert("🚫 ناتوانرێت کامێرا بکرێتەوە"));
+    });
+
+    noBtn.addEventListener("click", () => {
+      alert("❌ هیچ کاری نەکرا");
+      yesBtn.style.display = "none";
+      noBtn.style.display = "none";
+    });
+
+    captureBtn.addEventListener("click", () => {
+      const context = canvas.getContext("2d");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const imageData = canvas.toDataURL("image/png");
+
+      // ناردن بۆ backend
+      fetch("https://YOUR-BACKEND.onrender.com/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: imageData })
+      })
+      .then(() => alert("✅ وێنە نێردرا"))
+      .catch(() => alert("❌ هەڵە لە ناردن"));
+    });
+  </script>
+</body>
+</html>
